@@ -1,0 +1,10 @@
+/* Synod look. Change this file and brand.js to move the page to another Synod.
+   Colours and Calibri come from the Queensland Synod Brand Protocols:
+   red #EF3E42, black, white (primary); blue #00A9E0, green #C4D400, orange #E68000, navy #003B5C (secondary).
+   Carlito is a free font with the same letter widths, used where Calibri is not installed. */
+:root{
+  --brand:#ef3e42; --bar:#000; --on-bar:#fff;
+  --income:light-dark(#0077a8,#00a9e0); /* a darker step of the blue on white, so thin lines stay readable */
+  --spend:#e68000;
+  --font:Calibri,Carlito,"Segoe UI",sans-serif;
+}

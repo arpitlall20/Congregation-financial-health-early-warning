@@ -6,6 +6,6 @@
 .DS_Store
 
 # Screenshots from check_page.js
-/w.png
-/m.png
-/d.png
+/wide-*.png
+/phone-*.png
+/pane-*.png
