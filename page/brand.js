@@ -1,4 +1,4 @@
-// Names shown on the page. The Synod is an assumption until it is confirmed.
+// Names shown on the page.
 const BRAND = {
   church: 'Uniting Church in Australia',
   synod: 'Queensland Synod',

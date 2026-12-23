@@ -54,7 +54,7 @@ Trends use the median of all pairwise growth rates over the last 5 returns, so o
 
 ## Synod look
 
-The page assumes the Queensland Synod of the Uniting Church in Australia. That is not confirmed. Black, white, red `#EF3E42`, the secondary colours and Calibri come from the Synod's [Brand Protocols](https://hub.ucaqld.com.au/wp-content/uploads/The_Uniting_Church_in_Australia_Queensland_Synod_Brand_Protocols.pdf), which carry no version date. Income lines use a darker step of the brand blue so they stay readable on white.
+The page is for the Uniting Church in Australia, Queensland Synod. It stays white in light and dark mode. White, red `#EF3E42`, navy `#003B5C`, the other secondary colours and Calibri come from the Synod's [Brand Protocols](https://hub.ucaqld.com.au/wp-content/uploads/The_Uniting_Church_in_Australia_Queensland_Synod_Brand_Protocols.pdf), which carry no version date. They were checked against ucaqld.com.au on 24 December 2026: the logo red and navy match, and the soft blue and cream panels, rounded corners and pill buttons follow the website. Income lines use a darker step of the brand blue so they stay readable on white.
 
 The logo is not included. Get the official file and permission from the Synod, put the file in `page/`, and set `logo` in `brand.js`. Keep the "Prototype only" notice until the Synod adopts the page.
 
