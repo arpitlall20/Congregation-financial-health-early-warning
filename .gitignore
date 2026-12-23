@@ -9,3 +9,7 @@
 /wide-*.png
 /phone-*.png
 /pane-*.png
+
+# The congregation database and pasted lists: real names, emails and phone numbers.
+/data/
+__pycache__/

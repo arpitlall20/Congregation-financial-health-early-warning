@@ -2,17 +2,29 @@
 
 Reads several years of congregation financial returns and shows which congregations may be heading for trouble, and why, so that Synod staff can offer support early. The page flags; people make the pastoral call.
 
-**All data here is synthetic.** Every congregation name and figure in `page/sample-returns.csv` is invented. Do not commit real returns to this repository. `.gitignore` blocks CSV and Excel files other than the sample.
+**All data in this repository is synthetic.** Every congregation name and figure in `page/sample-returns.csv` is invented. Do not commit real returns or the real congregation list. `.gitignore` blocks CSV and Excel files other than the sample, and everything in `data/`, where the database lives.
 
 ## Run it
 
-Needs Node 18 or later for the scripts and Python 3 (or any static file server) for the page. There is nothing to install.
+Needs Python 3.9 or later for the page and database, and Node 18 or later for the other scripts. There is nothing to install.
 
-    python3 -m http.server 8000 --directory page   # then open http://localhost:8000
+    python server.py                               # then open http://localhost:8000
+    python -m unittest                             # tests for the database, import and server
     node --test test_engine.js                     # tests for the rules
     node make_sample.js                            # rewrite the synthetic returns
 
-Opening `index.html` straight from disk does not work, because the page fetches the CSV.
+On a Mac or Linux, use `python3`. Opening `index.html` straight from disk does not work, because the page fetches the CSV. A plain file server shows everything except the Directory.
+
+## The congregation directory
+
+The Directory tab lists real congregations from `data/congregations.db`, a SQLite file on your computer. It is separate from the made-up congregations in the Register, and a congregation with no returns says "None yet".
+
+- **Add or change:** use the button, or click a name. The same name twice in one presbytery needs a second yes.
+- **Remove:** asks twice. The second time, the full name must be typed, and the server checks it too. The record stays in the Removed list and can be restored.
+- **Import a list:** save the pasted rows, with their presbytery headings, as `data/list.txt` and run `python import_list.py data/list.txt`. If rows repeat under two presbyteries, it stops and asks which copies to leave out. Every original line is kept in the `import_row` table.
+- **Back up:** stop the server and copy `data/congregations.db`.
+
+The server answers this computer only and has no sign-in. Sharing it with other people would need sign-ins and a hosted database first.
 
 ## Files
 
@@ -22,6 +34,11 @@ Opening `index.html` straight from disk does not work, because the page fetches 
 | `page/brand.js`, `page/brand.css` | Synod name, logo path, colours and font. Change these two files to move to another Synod |
 | `page/synod-emblem.svg`, `page/synod-logo-white-text.svg` | The official Queensland Synod emblem and logo |
 | `page/engine.js` | Warning-sign rules and CSV reader, shared by the page and the tests |
+| `page/directory.js` | The Directory tab |
+| `server.py` | Serves the page and the database on this computer |
+| `database.py` | The tables, and the rules for adding, changing, removing and restoring |
+| `import_list.py` | Adds a pasted presbytery list to the database |
+| `test_database.py` | Tests for those three |
 | `page/sample-returns.csv` | 184 synthetic returns, 24 congregations, 2019 to 2026 |
 | `make_sample.js` | Generates the synthetic returns from a fixed seed |
 | `test_engine.js` | Tests for the rules, the CSV reader and the sample accounts |
