@@ -4,3 +4,8 @@
 *.xls
 !page/sample-returns.csv
 .DS_Store
+
+# Screenshots from check_page.js
+/w.png
+/m.png
+/d.png

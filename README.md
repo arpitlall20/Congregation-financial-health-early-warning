@@ -1,43 +1,65 @@
-# Congregation financial health early warning
+# Congregation early warning (prototype)
 
-A prototype that reads the financial returns congregations send in and points out which ones may be heading for trouble, so the Synod can offer support before a crisis. The rules flag; people make the pastoral call.
+Reads several years of congregation financial returns and shows which congregations may be heading for trouble, and why, so that Synod staff can offer support early. The page flags; people make the pastoral call.
 
-All data in this repository is made up. The congregations in `page/sample-returns.csv` do not exist. The sample shows that the rules work as written, not how accurate the flags would be for real congregations.
-
-**Do not commit real returns.** `.gitignore` blocks spreadsheet and CSV files other than the sample.
+**All data here is synthetic.** Every congregation name and figure in `page/sample-returns.csv` is invented. Do not commit real returns to this repository. `.gitignore` blocks CSV and Excel files other than the sample.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) for the tests and the sample generator, and any simple web server for the page. From this folder:
+Needs Node 18 or later for the scripts and Python 3 (or any static file server) for the page. There is nothing to install.
 
-```
-python3 -m http.server 8000 --directory page
-```
+    python3 -m http.server 8000 --directory page   # then open http://localhost:8000
+    node --test test_engine.js                     # tests for the rules
+    node make_sample.js                            # rewrite the synthetic returns
 
-Then open http://localhost:8000. Opening `index.html` directly will not work, because the page loads the sample file from the server.
+Opening `index.html` straight from disk does not work, because the page fetches the CSV.
 
-```
-node --test test_engine.js    # run the tests
-node make_sample.js           # rebuild page/sample-returns.csv
-```
+## Files
 
-## What is here
-
-| Path | What it is |
-| --- | --- |
+| File | What it is |
+|---|---|
 | `page/index.html` | The dashboard |
-| `page/engine.js` | The warning rules, trend calculation and CSV reader |
-| `page/sample-returns.csv` | Made-up returns for 24 congregations, 2019 to 2026 |
-| `make_sample.js` | Generates the sample returns |
-| `test_engine.js` | Tests for the rules |
+| `page/engine.js` | Warning-sign rules and CSV reader, shared by the page and the tests |
+| `page/sample-returns.csv` | 184 synthetic returns, 24 congregations, 2019 to 2026 |
+| `make_sample.js` | Generates the synthetic returns from a fixed seed |
+| `test_engine.js` | Tests for the rules, the CSV reader and the sample accounts |
+| `check_page.js` | Optional browser check: prints results and saves screenshots. Needs a global Playwright install. It has no pass or fail result |
 | `docs/synod-data-request.md` | What to ask the Synod for |
 
-## How a flag is decided
+## How it flags
 
-Each warning sign is mild (1 point) or strong (2 points). The signs cover reserves, repeated shortfalls, offerings, regular givers, ministry costs, reliance on one income source, property costs and late returns. One-off income hiding a shortfall and a sharp drop in ministry costs are also noticed.
+Each sign is mild (1 point) or strong (2 points). The levels are assumptions made for this prototype, not Synod policy. They are in `DEFAULTS` in `engine.js` and can be changed on the page.
 
-- **Talk soon:** 6 points or more, or reserves about to run out, or very thin reserves with repeated shortfalls.
+| Sign | Mild | Strong |
+|---|---|---|
+| Months of spending held in reserve | below 6 | below 3 |
+| Years until reserves run out, at the 3-year average shortfall | below 5 | below 2 |
+| Shortfalls over 2% of spending in the last 3 returns | 2 | 3 |
+| Offerings falling a year, after 3% for rising costs | 4% | 8% |
+| Regular givers falling a year | 5% | 10% |
+| Ministry costs paid by offerings | below 90% | below 60% |
+| Regular income from property or from grants | 45% | 65% |
+| Spending on property | 35% | 50% |
+| Return late | 60 days | 180 days |
+| Latest return missing | 1 year | 2 or more years |
+| One-off income hides a shortfall | yes | |
+| Ministry costs drop by more than 40% | yes | |
+
+- **Talk soon:** 6 points or more, or a strong "years until reserves run out", or strong thin reserves with repeated shortfalls.
 - **Keep watching:** 2 points or more.
-- **Too few returns:** fewer than three returns, so no level is given.
+- **Too few returns:** fewer than 3, so no judgement is made.
 
-The warning levels are starting assumptions, not Synod policy. They can be changed on the page, or in `DEFAULTS` in `page/engine.js`.
+Trends use the median of all pairwise growth rates over the last 5 returns, so one odd year does not create a trend.
+
+## Limits
+
+- Not tested against real congregations, so its accuracy is unknown.
+- Fixed rules, not a trained model. A model would need past returns with known outcomes.
+- Loans, unpaid bills and property values are not looked at.
+- Decisions recorded on the page are saved in one browser only.
+
+## Sources behind the signs
+
+- [Stewardship: going concern warning signs for churches](https://www.stewardship.org.uk/blogs/going-concern-what-it-and-how-churches-can-look-out-warning-signs)
+- [ACNC: charity reserves](https://www.acnc.gov.au/tools/guides/charity-reserves-financial-stability-and-sustainability)
+- [Church Law & Tax: five cash flow ratios](https://www.churchlawandtax.com/web/2015/january/5-cash-flow-ratios-and-measures-your-church-must-monitor.html)
