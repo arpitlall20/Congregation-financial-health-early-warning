@@ -15,7 +15,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.6vw,42px);line-height:1.08;text-wr
 button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 16px;border:1px solid var(--deep);color:var(--deep);background:none;border-radius:22px;font-weight:700;cursor:pointer}button:hover{background:var(--wash)}
 button.main{background:var(--deep);color:#fff}button.main:hover{background:var(--income)}:focus-visible{outline:3px solid var(--income);outline-offset:2px}
-.who{display:flex;gap:16px;align-items:center;padding-block:18px}.who img{height:60px;width:auto}.who b{display:block;font-size:26px;line-height:1.15;color:var(--deep)}.who span{font-size:16px;color:var(--soft)}
+.who{display:flex;gap:32px;align-items:center;padding-block:18px}.who img{height:60px;width:auto;flex:none}.who b{display:block;font-size:26px;line-height:1.15;color:var(--deep)}.who span{font-size:16px;color:var(--soft)}
 header{border-bottom:3px solid var(--brand)}.mast{display:flex;flex-wrap:wrap;gap:0 28px;justify-content:space-between;align-items:end}
 nav{display:flex;overflow-x:auto}nav a{flex:none;color:var(--deep);text-decoration:none;padding:10px 18px;font-weight:700;min-height:46px;border-radius:10px 10px 0 0}nav a:hover{background:var(--sky)}nav a[aria-current]{background:var(--brand);color:#fff;font-size:19px;padding-block:8px}nav a:focus-visible{outline-offset:-4px}
 .note{background:var(--cream);font-size:15px}.note .wrap{padding-block:8px}
@@ -47,7 +47,7 @@ summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:44px}.cols h2{margin-bottom:10px}.cols p+p,.cols ul{margin-top:10px}.cols ul{padding-left:20px}.cols li{margin-bottom:6px}
 .rule{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rule input{padding:6px 8px;text-align:right}.rule.h{font-size:15px;color:var(--soft);border:0;text-align:right}
 #csv{min-height:150px;font:14px/1.5 ui-monospace,monospace;margin-top:12px}#msg{margin-top:12px;white-space:pre-line}
-footer{font-size:15px;background:var(--deep);color:#fff}footer .wrap{padding-block:20px}
+footer{font-size:15px;background:var(--deep);color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;padding-block:28px}footer img{height:60px;width:auto}footer p{flex:1 1 280px;max-width:70ch}
 @media(max-width:900px){.over,.file,.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.kpi,.nums{grid-template-columns:1fr 1fr}.sign{grid-template-columns:minmax(0,1fr)}#reg .name{position:sticky;left:0;background:var(--bg);min-width:0;width:40vw;max-width:40vw}#reg th,#reg td{font-size:15px;padding-inline:8px}#reg thead th{padding:0}nav{width:100%}nav a{padding-inline:12px}.over{padding:20px 16px}}
 </style></head><body>
@@ -169,8 +169,9 @@ $('file').onchange=async e=>{const f=e.target.files[0];if(f)read(await f.text())
 $('tmpl').onclick=e=>copy(e.target,E.FIELDS.join(','));
 $('sample').onclick=()=>{own=null;ownNotes={};$('csv').value='';rows=E.parseCSV(sampleText).rows;sel=null;tab='all';run();$('msg').textContent='Showing the sample returns.'};
 let wide=0;const ro=new ResizeObserver(()=>{const w=$('v-congregation').clientWidth;if(w&&w!==wide){wide=w;charts(all.find(a=>a.name===sel))}});ro.observe($('v-congregation'));
-$('who').innerHTML=(BRAND.logo?`<img src="${esc(BRAND.logo)}" alt="${esc(BRAND.church+', '+BRAND.synod)}">`:'')+`<div><b>${esc(BRAND.tool)}</b><span>${esc(BRAND.church)}, ${esc(BRAND.synod)}</span></div>`;
-$('foot').textContent=`${BRAND.audience}. Flags are prompts for a conversation, not a judgement on a congregation.`;
+const pic=(f,alt)=>f?`<img src="${esc(f)}" alt="${esc(alt)}">`:'';
+$('who').innerHTML=pic(BRAND.emblem,'')+`<div><b>${esc(BRAND.tool)}</b><span>${esc(BRAND.church)}, ${esc(BRAND.synod)}</span></div>`;
+$('foot').innerHTML=pic(BRAND.logo,BRAND.church+', '+BRAND.synod)+`<p>${esc(BRAND.audience)}. ${esc(BRAND.notice)} Flags are prompts for a conversation, not a judgement on a congregation.</p>`;
 async function start(d={}){mine=store.get('ew-decisions',{});rules();show();
  try{const r=await fetch('sample-returns.csv');if(!r.ok)throw 0;sampleText=await r.text()}catch{$('lead').textContent='The sample returns did not load. Reload the page, or use your own returns below.';if(!d.own)return}
  own=d.own||null;ownNotes=d.ownNotes||{};rows=E.parseCSV(own||sampleText).rows;sel=d.sel||null;tab=d.tab||'all';run()}

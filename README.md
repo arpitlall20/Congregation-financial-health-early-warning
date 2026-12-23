@@ -20,6 +20,7 @@ Opening `index.html` straight from disk does not work, because the page fetches 
 |---|---|
 | `page/index.html` | The dashboard |
 | `page/brand.js`, `page/brand.css` | Synod name, logo path, colours and font. Change these two files to move to another Synod |
+| `page/synod-emblem.svg`, `page/synod-logo-white-text.svg` | The official Queensland Synod emblem and logo |
 | `page/engine.js` | Warning-sign rules and CSV reader, shared by the page and the tests |
 | `page/sample-returns.csv` | 184 synthetic returns, 24 congregations, 2019 to 2026 |
 | `make_sample.js` | Generates the synthetic returns from a fixed seed |
@@ -56,7 +57,7 @@ Trends use the median of all pairwise growth rates over the last 5 returns, so o
 
 The page is for the Uniting Church in Australia, Queensland Synod. It stays white in light and dark mode. White, red `#EF3E42`, navy `#003B5C`, the other secondary colours and Calibri come from the Synod's [Brand Protocols](https://hub.ucaqld.com.au/wp-content/uploads/The_Uniting_Church_in_Australia_Queensland_Synod_Brand_Protocols.pdf), which carry no version date. They were checked against ucaqld.com.au on 24 December 2026: the logo red and navy match, and the soft blue and cream panels, rounded corners and pill buttons follow the website. Income lines use a darker step of the brand blue so they stay readable on white.
 
-The logo is not included. Get the official file and permission from the Synod, put the file in `page/`, and set `logo` in `brand.js`. Keep the "Prototype only" notice until the Synod adopts the page.
+The emblem and the logo come from ucaqld.com.au with the artwork unaltered. The project file store may add hidden provenance metadata to these files, which does not affect how they look. The only logo file found there has white lettering, so it sits on the navy footer, and the emblem is used on the white header. Arpit confirmed on 24 December 2026 that the Synod has given permission to use them. They belong to the Uniting Church, so do not reuse them elsewhere, redraw them, recolour them or stretch them. Keep the "Prototype only" notice until the Synod adopts the page.
 
 ## Limits
 
