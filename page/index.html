@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Congregation early warning</title>
+<meta name="claude:search" content="Prototype dashboard that reads several years of congregation financial returns and shows which congregations may be heading for trouble and why. Staff pick a congregation, see the warning signs, trends and questions to ask, and record their own decision. White page with a yellow slab, a list on the left and charts on the right. Also known as a financial health monitor or watch list.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f1f3f4);--soft:light-dark(#566069,#a5afb8);--line:light-dark(#dfe3e6,#323a42);--wash:light-dark(#f4f5f6,#1a2026);--sun:#ffd84a;--on:#101418;--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.01em}h3{font-size:17px;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);border-bottom:1px solid var(--line)}
+.key{background:var(--sun);color:var(--on);padding:28px max(16px,3vw);padding-left:max(16px,calc((100vw - 1240px)/2 + 3vw));display:flex;flex-direction:column;justify-content:flex-end}
+.key b{font-size:clamp(84px,13vw,168px);line-height:.85;font-weight:800;letter-spacing:-.05em}.key span{font-weight:700;margin-top:14px}
+.say{padding:32px max(16px,3vw);display:flex;flex-direction:column;gap:14px;justify-content:flex-end;max-width:820px}.say p{max-width:62ch}
+:any-link{color:inherit}.small{font-size:14px;color:var(--soft)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--ink);background:none;border-radius:6px;font-weight:700;cursor:pointer}button:hover{background:var(--wash)}
+button.main{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:40px;padding-block:28px 56px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.tabs button{padding:6px 12px;font-size:14px;border-color:var(--line)}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{border:1px solid var(--soft);border-radius:6px;background:var(--bg);padding:9px 12px;min-height:44px;width:100%}
+#list{list-style:none;margin:10px 0 0;padding:0}#list button{display:grid;grid-template-columns:22px minmax(0,1fr) 72px;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 8px;font-weight:400}
+#list button[aria-current=true]{background:var(--sun);color:var(--on)}#list b{display:block;line-height:1.3}#list i{font-style:normal;font-size:14px;line-height:1.35;display:block;color:var(--soft)}#list [aria-current=true] i{color:inherit}
+.dot{width:20px;height:20px;flex:none;display:block}
+.lvl{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:6px}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:20px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-block:16px;border-block:1px solid var(--line);margin-bottom:28px}.nums b{display:block;font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:800}.nums span{font-size:14px;color:var(--soft)}
+section.part{margin-bottom:32px}.part>h3{margin-bottom:8px}
+.sign{display:grid;grid-template-columns:78px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.tag{font-size:13px;font-weight:700;height:26px;display:inline-grid;place-items:center;border-radius:4px;border:1px solid var(--ink)}.tag.s2{background:var(--ink);color:var(--bg)}
+.sign p{margin-top:2px}.sign .ask{color:var(--soft)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:28px}.chart{position:relative}.chart svg{display:block;width:100%;height:220px;overflow:visible}.chart text{font-size:13px;fill:var(--soft)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft);min-height:26px}.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:6px 10px;border-radius:5px;white-space:nowrap;z-index:2}
+.hist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;font-size:13px;text-align:center;margin-top:10px}.hist .dot{margin:0 auto 4px}
+.human{border:2px solid var(--ink);border-radius:8px;padding:20px}.human .row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;margin-top:12px}label{font-size:14px;font-weight:700;display:block}label>*{font-weight:400;margin-top:4px;font-size:16px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+.band{background:var(--wash);padding-block:44px}.band h2{margin-bottom:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:44px}.cols p+p,.cols ul{margin-top:10px}.cols ul{padding-left:20px}.cols li{margin-bottom:6px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rule input{padding:6px 8px;text-align:right}.rule.h{font-size:13px;color:var(--soft);border:0;text-align:right}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}#csv{min-height:130px;font:13px/1.5 ui-monospace,monospace;margin-top:12px}#msg{margin-top:12px;white-space:pre-line}
+#back{display:none}
+@media(max-width:900px){.work,.cols{grid-template-columns:minmax(0,1fr)}#back{display:block;margin-bottom:16px}.work{gap:32px}#detail{border-top:2px solid var(--ink);padding-top:20px;scroll-margin-top:0}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.key{flex-direction:row;align-items:end;justify-content:flex-start;gap:16px;padding-block:20px}.charts,.human .row{grid-template-columns:minmax(0,1fr)}.sign{grid-template-columns:minmax(0,1fr)}.tag{width:78px}.nums{gap:12px}.nums span{font-size:13px}}
+</style></head><body>
+<header class="top"><div class="key"><b id="kn">–</b><span id="kt"></span></div>
+<div class="say"><h1>Which congregations may need a conversation soon</h1><p id="lead">Loading the returns.</p><p class="small" id="src"></p></div></header>
+<main class="wrap work">
+<div id="side"><div class="tabs" id="tabs"></div><input id="q" type="search" placeholder="Find a congregation" aria-label="Find a congregation"><ul id="list"></ul></div>
+<article id="detail" aria-live="polite"></article></main>
+<div class="band"><div class="wrap cols">
+<div><h2>What counts as a warning</h2><p>These levels are starting assumptions, not Synod policy. Change them and the list updates straight away.</p>
+<div id="rules" style="margin-top:14px"></div><div class="btns"><button id="reset">Restore starting levels</button></div>
+<p class="small" id="how" style="margin-top:14px"></p>
+<p class="small">What informed these: <a href="https://www.stewardship.org.uk/blogs/going-concern-what-it-and-how-churches-can-look-out-warning-signs">Stewardship</a> lists persistent deficits, losing major donors and a change of minister as warning signs for churches. The <a href="https://www.acnc.gov.au/tools/guides/charity-reserves-financial-stability-and-sustainability">ACNC</a> says no single level of reserves suits every charity. <a href="https://www.churchlawandtax.com/web/2015/january/5-cash-flow-ratios-and-measures-your-church-must-monitor.html">Church Law &amp; Tax</a> suggests 40 to 80 days of cash and calls under 20 days a red flag, so the levels here warn earlier. The exact numbers are a judgement made for this prototype.</p></div>
+<div><h2>Use your own returns</h2><p>Paste a CSV or choose a file with one row per congregation per year. The page reads it in this browser. It does not send or save it.</p>
+<input id="file" type="file" accept=".csv,.tsv,text/csv" aria-label="Choose a CSV file" style="margin-top:12px"><textarea id="csv" aria-label="Paste CSV" placeholder="Paste rows here, with the header row first"></textarea>
+<div class="btns"><button class="main" id="load">Read returns</button><button id="tmpl">Copy header row</button><button id="sample">Back to sample returns</button></div><p id="msg" role="status"></p>
+<h2 style="margin-top:36px">What this cannot tell you</h2><ul>
+<li>It has not been tested against real congregations, so how often it is wrong is unknown. Past returns where the outcome is known would answer that.</li>
+<li>It applies fixed, visible rules. It is not a trained model and gives no probability of failure.</li>
+<li>No flag does not mean all is well. Conflict, illness, a leaking roof or a donor about to move will not show in a return.</li>
+<li>Loans, unpaid bills and property values are not looked at yet.</li>
+<li>Figures come from the returns as submitted. A mistake in a return becomes a mistake here.</li></ul></div>
+</div></div>
+<script src="engine.js"></script>
+<script>{
+const E=Engine,$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LV={soon:'Talk soon',watch:'Keep watching',short:'Too few returns',none:'No current flag'};
+const RULES=[['cover','Months of spending held in reserve','below'],['runway','Years until reserves run out','below'],['deficits','Shortfalls in the last 3 returns','at least'],['offerings','Offerings falling, % a year after rising costs','at least'],['givers','Regular givers falling, % a year','at least'],['ministry','% of ministry costs paid by offerings','below'],['reliance','% of income from rent or grants','at least'],['property','% of spending on property','at least'],['late','Days late','at least'],['points','Points needed for “Keep watching” and “Talk soon”','at least']];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let T={...clone(E.DEFAULTS),...store.get('ew-levels',{})},rows=[],all=[],sel=null,tab='soon',own=null,sampleText='',mine={},ownNotes={};
+const notes=()=>own?ownNotes:mine;
+const dot=(l,c='')=>`<svg class="dot ${c}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="${l==='soon'?'currentColor':'none'}" stroke="currentColor" stroke-width="2" ${l==='short'?'stroke-dasharray="3 3"':''}/>${l==='watch'?'<path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/>':''}</svg>`;
+const blank=()=>`<span class="dot"></span>`;
+function spark(a){const v=a.rows.map(r=>[r.year,E.cover(r)??0]),mx=Math.max(1,...v.map(p=>p[1])),x0=v[0][0],w=Math.max(1,v.at(-1)[0]-x0);
+ const p=v.map(([y,c])=>[4+(y-x0)/w*62,24-Math.max(0,c)/mx*20]);return `<svg viewBox="0 0 72 28" width="72" height="28" aria-hidden="true"><polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="3.5" fill="currentColor"/></svg>`}
+function run(){all=E.assessAll(rows,T);if(!all.some(a=>a.name===sel))sel=all[0]?.name;draw()}
+function draw(){
+ const n=l=>all.filter(a=>a.level===l).length,ys=rows.map(r=>r.year),latest=Math.max(...ys);
+ $('kn').textContent=n('soon');$('kt').textContent=`of ${all.length} congregations: talk soon`;
+ $('lead').textContent=`Another ${n('watch')} are worth watching, and ${n('short')} ${n('short')===1?'has':'have'} too few returns to judge. The page points to trends in the returns. People decide what they mean and what support to offer.`;
+ $('src').textContent=own?`Your returns: ${rows.length} rows, ${Math.min(...ys)} to ${latest}. Held in this page only.`:`Synthetic sample: ${rows.length} made-up returns, ${Math.min(...ys)} to ${latest}. Every congregation name and figure is invented.`;
+ $('tabs').innerHTML=[['soon'],['watch'],['short'],['none'],['all','All']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t||LV[k]} ${k==='all'?all.length:n(k)}</button>`).join('');
+ list();detail()}
+function list(){const q=$('q').value.trim().toLowerCase(),v=all.filter(a=>q?a.name.toLowerCase().includes(q):tab==='all'||a.level===tab);
+ $('list').innerHTML=v.map(a=>`<li><button data-name="${esc(a.name)}" aria-current="${a.name===sel}">${dot(a.level)}<span><b>${esc(a.name)}</b><i>${esc(a.signs.slice(0,2).map((s,i)=>i?s.name[0].toLowerCase()+s.name.slice(1):s.name).join(', ')||(a.level==='short'?'Fewer than 3 returns':'No warning signs'))}</i></span>${spark(a)}</button></li>`).join('')||'<li class="small" style="padding:16px 8px">No congregations here.</li>';
+ if(v.length)$('list').insertAdjacentHTML('beforeend','<li class="small" style="padding:10px 8px">Small lines show months of spending held in reserve, each on its own scale.</li>')}
+function detail(){const a=all.find(x=>x.name===sel);if(!a)return $('detail').innerHTML='';
+ const L=a.last,d=notes()[a.name]||{},u=E.underlying(L),strong=a.signs.filter(s=>s.sev===2).length;
+ $('detail').innerHTML=`<button id="back">Back to the list</button><div class="head"><div><div class="lvl">${dot(a.level)}${LV[a.level]}</div><h2>${esc(a.name)}</h2></div><button id="brief">Copy briefing</button></div>
+ <div class="nums"><div><b>${a.cover==null?'–':E.one(a.cover)}</b><span>months of spending in reserve</span></div><div><b>${E.money(u)}</b><span>regular income less spending, ${L.year}</span></div><div><b>${a.runway==null?'–':a.runway>20?'20+':E.one(a.runway)}</b><span>${a.level==='short'?'needs 3 returns to estimate':a.runway==null?'reserves are not being drawn down':'years until reserves run out at this rate'}</span></div></div>
+ <section class="part"><h3>${a.signs.length?`Why it stands out`:a.level==='short'?'Not enough history to judge':'No warning signs in the returns'}</h3>
+ ${a.level==='short'?`<p>There ${a.rows.length===1?'is 1 return':`are ${a.rows.length} returns`}. The rules need at least 3, so a person should read these directly.</p>`:!a.signs.length?'<p>None of the rules were met. That says nothing about matters a return does not record.</p>':a.level==='none'?'<p style="margin-bottom:10px">One mild sign, which is not enough to raise a flag.</p>':''}
+ ${a.gaps.length?`<p style="margin-bottom:10px">No return on file for ${a.gaps.join(', ')}. Trends run across the gap.</p>`:''}
+ ${a.signs.map(s=>`<div class="sign"><span class="tag s${s.sev}">${s.sev===2?'Strong':'Mild'}</span><div><b>${esc(s.name)}</b><p>${esc(s.fact)}</p><p class="ask">Worth asking: ${esc(s.ask)}</p></div></div>`).join('')}</section>
+ <section class="part charts"><div><h3>Regular income and spending</h3><div class="leg"><span><i style="background:var(--s1)"></i>Regular income</span><span><i style="background:var(--s2)"></i>Spending</span></div><div class="chart" id="c1"></div></div>
+ <div><h3>Months of spending in reserve</h3><div class="leg">Dashed lines: mild and strong warning levels</div><div class="chart" id="c2"></div></div></section>
+ <section class="part"><h3>What the rules would have said each year</h3><p class="small">Using only the returns in hand at the time.</p><div class="hist">${a.history.map(h=>`<div>${h.level?dot(h.level):blank()}${h.year}<br>${h.level?({soon:'Talk',watch:'Watch',none:'None',short:'Too few'})[h.level]:'–'}</div>`).join('')}</div></section>
+ <section class="part human"><h3>Your decision</h3><p>The flag is a prompt. This part is for someone who knows the congregation.</p><div class="row"><label>What happens next<select id="act">${['Not yet reviewed','Make contact','Offer support','Known and explained, no action','Check the return first'].map(o=>`<option${d.act===o?' selected':''}>${o}</option>`).join('')}</select></label><label>What the figures do not show<textarea id="why" rows="2">${esc(d.why||'')}</textarea></label></div><p class="small" style="margin-top:10px">${own?'Kept only until you close this page.':'Saved in this browser only. Other people cannot see it.'}</p></section>
+ <details><summary>All returns for ${esc(a.name)}</summary><div class="scroll"><table><thead><tr>${['Year','Offerings','Property income','Grants','Other income','One-off income','Ministry','Property','Other costs','Regular result','Available reserves','Restricted funds','Months in reserve','Givers','Days late'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${a.rows.map(r=>`<tr>${[r.year,...['offerings','property_income','grants','other_income','one_off_income','ministry_costs','property_costs','other_costs'].map(k=>E.money(r[k])),E.money(E.underlying(r)),E.money(r.available_reserves),r.restricted_funds==null?'–':E.money(r.restricted_funds),E.cover(r)==null?'–':E.one(E.cover(r)),r.regular_givers??'–',r.days_late??'–'].map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small" style="margin-top:8px">Regular result leaves out one-off income such as bequests and sales. Restricted funds are not counted in reserves.</p></details>`;
+ charts(a)}
+const K=v=>{const k=v/1000;return (v<0?'-$':'$')+Math.abs(Number.isInteger(k)?k:+k.toFixed(1))+'K'};
+function plot(el,rs,series,fmt,axis,refs=[]){
+ const W=Math.max(el.clientWidth,160),H=220,l=52,r=10,t=14,b=26,vals=[...series.flatMap(s=>rs.map(s.f)),...refs.map(x=>x[1]),0].filter(v=>v!=null);
+ const raw=Math.max(1,Math.max(...vals)-Math.min(...vals))/4,mag=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(m=>m*mag>=raw)*mag;
+ const lo=Math.floor(Math.min(...vals)/step)*step,hi=Math.ceil(Math.max(...vals)/step)*step||step,y0=rs[0].year,span=Math.max(1,rs.at(-1).year-y0);
+ const x=y=>l+(rs.length===1?.5:(y-y0)/span)*(W-l-r-8)+4,y=v=>t+(hi-v)/(hi-lo)*(H-t-b);let s='';
+ for(let v=lo;v<=hi+step/2;v+=step)s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${axis(+v.toFixed(6))}</text>`;
+ const every=Math.ceil((span+1)*40/(W-l));for(let q=rs.at(-1).year;q>=y0;q-=every)s+=`<text x="${x(q)}" y="${H-4}" text-anchor="middle">${q}</text>`;
+ for(const [n,v] of refs)s+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+ for(const q of series){let d='',prev;for(const c of rs){const v=q.f(c);if(v==null)continue;d+=(prev===c.year-1?'L':'M')+x(c.year)+' '+y(v);prev=c.year}
+  s+=`<path d="${d}" fill="none" stroke="${q.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+rs.filter(c=>q.f(c)!=null).map(c=>`<circle cx="${x(c.year)}" cy="${y(q.f(c))}" r="4" fill="${q.c}" stroke="var(--bg)" stroke-width="2"/>`).join('')}
+ el.innerHTML=`<svg role="img" aria-label="${series.map(q=>`${q.n}: ${rs.map(c=>c.year+' '+(q.f(c)==null?'none':fmt(q.f(c)))).join(', ')}`).join('. ')}"><line class="x" y1="${t}" y2="${H-b}" stroke="var(--soft)" visibility="hidden"/>${s}</svg><div class="tip" hidden></div>`;
+ const tip=el.lastChild,cr=el.querySelector('.x');
+ el.onpointermove=el.onpointerdown=e=>{const px=e.clientX-el.getBoundingClientRect().left,c=rs.reduce((m,q)=>Math.abs(x(q.year)-px)<Math.abs(x(m.year)-px)?q:m);
+  tip.hidden=false;tip.innerHTML=`<b>${c.year}</b>`+series.map(q=>`<br>${q.n}: ${q.f(c)==null?'–':fmt(q.f(c))}`).join('')+refs.map(([n,v])=>`<br>${n}: ${fmt(v)}`).join('')+(series.length>1&&c.one_off_income?`<br>One-off income, not shown: ${E.money(c.one_off_income)}`:'');
+  const w=tip.offsetWidth,X=x(c.year);tip.style.left=Math.max(0,Math.min(W-w,X>W/2?X-w-12:X+12))+'px';cr.setAttribute('x1',X);cr.setAttribute('x2',X);cr.setAttribute('visibility','visible')};
+ el.onpointerleave=()=>{tip.hidden=true;cr.setAttribute('visibility','hidden')}}
+function charts(a){if(!a||!$('c1'))return;plot($('c1'),a.rows,[{n:'Regular income',c:'var(--s1)',f:E.regular},{n:'Spending',c:'var(--s2)',f:E.spending}],E.money,K);
+ plot($('c2'),a.rows,[{n:'In reserve',c:'var(--s1)',f:E.cover}],v=>E.one(v)+' months',v=>v,[['Mild below',T.cover[0]],['Strong below',T.cover[1]]])}
+function rules(){$('rules').innerHTML=`<div class="rule h"><span></span><span>Mild</span><span>Strong</span></div>`+RULES.map(([k,t,w])=>`<div class="rule"><span>${t}, ${w}</span>${[0,1].map(i=>`<input id="r-${k}-${i}" data-k="${k}" data-i="${i}" type="number" min="0" step="any" value="${T[k][i]}" aria-label="${t}, ${k==='points'?(i?'Talk soon':'Keep watching'):i?'strong':'mild'}">`).join('')}</div>`).join('')+`<div class="rule"><span>Rising costs, % a year</span><span></span><input id="r-index" data-k="index" type="number" min="0" max="50" step="any" value="${T.index}" aria-label="Rising costs, percent a year"></div>`;how()}
+function how(){$('how').textContent=`A mild sign is 1 point and a strong sign is 2. “Talk soon” means ${T.points[1]} points or more, or reserves about to run out, or very thin reserves with repeated shortfalls. “Keep watching” means ${T.points[0]} points or more. Two further mild signs have fixed rules: one-off income hiding a shortfall, and ministry costs dropping by more than 40%.`}
+$('rules').oninput=e=>{const {k,i}=e.target.dataset,v=e.target.valueAsNumber;if(!k||!Number.isFinite(v)||v<0)return;if(k==='index')T.index=Math.min(v,50);else T[k][i]=v;store.set('ew-levels',T);how();run()};
+$('reset').onclick=()=>{T=clone(E.DEFAULTS);store.set('ew-levels',T);rules();run()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;$('q').value='';draw()};
+$('q').oninput=list;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.name;document.querySelectorAll('#list button').forEach(x=>x.setAttribute('aria-current',x===b));detail();if(innerWidth<=900)$('detail').scrollIntoView()};
+const saveNote=()=>{notes()[sel]={act:$('act').value,why:$('why').value};if(!own)store.set('ew-decisions',mine)};
+$('detail').oninput=e=>{if(e.target.id==='act'||e.target.id==='why')saveNote()};
+async function copy(b,t){const was=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=was,1800)}
+$('detail').onclick=e=>{if(e.target.id==='back')$('side').scrollIntoView();if(e.target.id==='brief'){const a=all.find(x=>x.name===sel),d=notes()[sel]||{};
+ copy(e.target,[`${a.name}: ${LV[a.level]}`,own?'':'Synthetic sample data, not a real congregation.',`Based on ${a.rows.length} returns, ${a.rows[0].year} to ${a.last.year}.`,'',...a.signs.map(s=>`- ${s.name} (${s.sev===2?'strong':'mild'}). ${s.fact}\n  Worth asking: ${s.ask}`),'',`Next step: ${d.act||'Not yet reviewed'}${d.why?'. '+d.why:''}`,'These are prompts from the returns. They are not a judgement on the congregation.'].filter((x,i)=>x||i!==1).join('\n'))}};
+function read(text){const p=E.parseCSV(text);if(p.errors.length){$('msg').textContent='Nothing was loaded. Fix these and try again:\n'+p.errors.slice(0,8).join('\n')+(p.errors.length>8?`\nand ${p.errors.length-8} more`:'');return}
+ own=text;ownNotes={};rows=p.rows;sel=null;tab='all';run();$('msg').textContent=`Read ${rows.length} returns. The list above now shows them.`}
+$('load').onclick=()=>$('csv').value.trim()?read($('csv').value):$('msg').textContent='Paste some rows or choose a file first.';
+$('file').onchange=async e=>{const f=e.target.files[0];if(f)read(await f.text());e.target.value=''};
+$('tmpl').onclick=e=>copy(e.target,E.FIELDS.join(','));
+$('sample').onclick=()=>{own=null;ownNotes={};$('csv').value='';rows=E.parseCSV(sampleText).rows;sel=null;tab='soon';run();$('msg').textContent='Showing the sample returns.'};
+let wide=0;const ro=new ResizeObserver(()=>{const w=$('detail').clientWidth;if(w&&w!==wide){wide=w;charts(all.find(a=>a.name===sel))}});ro.observe($('detail'));
+async function start(d={}){mine=store.get('ew-decisions',{});rules();
+ try{const r=await fetch('sample-returns.csv');if(!r.ok)throw 0;sampleText=await r.text()}catch{$('lead').textContent='The sample returns did not load. Reload the page, or use your own returns below.';if(!d.own)return}
+ own=d.own||null;ownNotes=d.ownNotes||{};rows=E.parseCSV(own||sampleText).rows;sel=d.sel||null;tab=d.tab||'soon';run()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({own,ownNotes,sel,tab}));hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data||{});
+}</script></body></html>

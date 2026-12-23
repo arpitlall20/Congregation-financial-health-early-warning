@@ -1,0 +1,17 @@
+const t=require('node:test'),A=require('node:assert'),E=require('./page/engine.js');
+const row=(year,o={})=>({congregation:'X',year,offerings:100000,property_income:10000,grants:0,other_income:0,one_off_income:0,ministry_costs:70000,property_costs:20000,other_costs:10000,available_reserves:100000,restricted_funds:0,regular_givers:50,days_late:0,...o});
+const ys=[2022,2023,2024,2025,2026],ids=a=>a.signs.map(s=>s.id+s.sev),mk=f=>ys.map((y,i)=>row(y,f(i)));
+t('steady congregation has no flag',()=>{const a=E.assess(mk(i=>({offerings:100000*1.03**i})));A.equal(a.level,'none');A.deepEqual(ids(a),[])});
+t('runway and cover arithmetic',()=>{const a=E.assess(mk(()=>({offerings:40000,available_reserves:25000})));A.equal(a.runway,.5);A.equal(a.cover,3);A.ok(ids(a).includes('runway2'));A.ok(ids(a).includes('cover1'));A.equal(a.level,'soon')});
+t('one odd year does not make a trend',()=>{const a=E.trend(mk(i=>({offerings:i===2?20000:100000})),'offerings',0);A.ok(Math.abs(a.rate)<1e-9)});
+t('trend is after indexation and copes with gaps',()=>{const r=mk(i=>({offerings:100000*.95**i})).filter(x=>x.year!==2024);A.ok(Math.abs(E.trend(r,'offerings',0).rate+5)<1e-6);A.ok(Math.abs(E.trend(r,'offerings',3).rate-(.95/1.03-1)*100)<1e-6)});
+t('bequest does not hide a shortfall',()=>{const a=E.assess(mk(i=>({offerings:80000,one_off_income:i===4?50000:0})));A.ok(ids(a).includes('masked1'));A.ok(ids(a).includes('deficits2'))});
+t('vacancy is noticed',()=>A.ok(ids(E.assess(mk(i=>({ministry_costs:i===4?20000:70000})))).includes('vacancy1')));
+t('too few returns is never called fine, late ones still show',()=>{const a=E.assess([row(2025),row(2026,{days_late:90})]);A.equal(a.level,'short');A.deepEqual(ids(a),['late1'])});
+t('missing latest return shows',()=>{const x=ys.map(y=>row(y)),z=ys.slice(0,4).map(y=>({...row(y),congregation:'Z'}));A.ok(ids(E.assessAll([...x,...z]).find(a=>a.name==='Z')).includes('late1'))});
+t('history uses only returns in hand',()=>{const r=mk(i=>i===4?{offerings:1000,available_reserves:100}:{});const h=E.assessAll(r)[0].history;A.equal(h[3].level,'none');A.equal(h[4].level,'soon')});
+t('zeros do not break it',()=>{const a=E.assess(mk(()=>({offerings:0,property_income:0,ministry_costs:0,property_costs:0,other_costs:0,available_reserves:0,regular_givers:null})));A.equal(a.cover,null)});
+t('csv: quotes, dollars, blanks, duplicates',()=>{const h=E.FIELDS.join(','),g='"St A, B",2026,"$1,000",0,0,0,0,1,1,1,5,,,';
+ let p=E.parseCSV(h+'\r\n'+g);A.deepEqual(p.errors,[]);A.equal(p.rows[0].offerings,1000);A.equal(p.rows[0].regular_givers,null);A.equal(p.rows[0].congregation,'St A, B');
+ A.match(E.parseCSV(h+'\n'+g+'\n'+g).errors[0],/second return/);A.match(E.parseCSV(h+'\nX,2026,,0,0,0,0,1,1,1,5,,,').errors[0],/offerings is blank/);A.match(E.parseCSV('a,b\n1,2').errors[0],/Missing columns/)});
+t('sample accounts add up year to year',()=>{const {rows}=E.parseCSV(require('fs').readFileSync(__dirname+'/page/sample-returns.csv','utf8'));let n=0;for(let i=1;i<rows.length;i++){const a=rows[i-1],b=rows[i];if(a.congregation===b.congregation&&b.year===a.year+1){n++;A.ok(Math.abs(a.available_reserves+E.underlying(b)+b.one_off_income-b.available_reserves)<2)}}A.ok(n>150)});

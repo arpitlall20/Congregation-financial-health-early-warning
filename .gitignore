@@ -1,0 +1,6 @@
+# Never commit real congregation returns. Only the made-up sample is tracked.
+*.csv
+*.xlsx
+*.xls
+!page/sample-returns.csv
+.DS_Store
