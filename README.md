@@ -19,6 +19,7 @@ Opening `index.html` straight from disk does not work, because the page fetches 
 | File | What it is |
 |---|---|
 | `page/index.html` | The dashboard |
+| `page/brand.js`, `page/brand.css` | Synod name, logo path, colours and font. Change these two files to move to another Synod |
 | `page/engine.js` | Warning-sign rules and CSV reader, shared by the page and the tests |
 | `page/sample-returns.csv` | 184 synthetic returns, 24 congregations, 2019 to 2026 |
 | `make_sample.js` | Generates the synthetic returns from a fixed seed |
@@ -50,6 +51,12 @@ Each sign is mild (1 point) or strong (2 points). The levels are assumptions mad
 - **Too few returns:** fewer than 3, so no judgement is made.
 
 Trends use the median of all pairwise growth rates over the last 5 returns, so one odd year does not create a trend.
+
+## Synod look
+
+The page assumes the Queensland Synod of the Uniting Church in Australia. That is not confirmed. Black, white, red `#EF3E42`, the secondary colours and Calibri come from the Synod's [Brand Protocols](https://hub.ucaqld.com.au/wp-content/uploads/The_Uniting_Church_in_Australia_Queensland_Synod_Brand_Protocols.pdf), which carry no version date. Income lines use a darker step of the brand blue so they stay readable on white.
+
+The logo is not included. Get the official file and permission from the Synod, put the file in `page/`, and set `logo` in `brand.js`. Keep the "Prototype only" notice until the Synod adopts the page.
 
 ## Limits
 
